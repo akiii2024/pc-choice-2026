@@ -86,6 +86,7 @@
   th .th{font-weight:400;font-size:.68rem;color:#7b8a99}
   .plain{margin:8px 0 0;font-size:.82rem;color:#cdd8e2;background:#101a22;border-radius:8px;padding:8px 10px;line-height:1.6}
   .row{cursor:pointer}
+  .unk{display:inline-block;background:#334155;color:#cbd5e1;font-size:.66rem;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px;font-weight:600}
   .oos{display:inline-block;background:#7f1d1d;color:#fecaca;font-size:.66rem;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px;font-weight:600}
   .oos-row{opacity:.55} .row:hover{background:#1b2530}
   .pick{cursor:pointer} .pick:hover{border-color:#2d3d4d}
@@ -200,6 +201,7 @@
   <button data-f="ssd512">512GB以上</button>
   <button data-f="lt15">1.5kg未満</button>
   <button data-f="lt17">1.7kg未満</button>
+  <button data-f="instock">在庫あり</button>
   <span class="sep"></span>
   <span class="lab">並べ替え</span>
   <button data-s="price" class="on">安い順</button>
@@ -255,11 +257,12 @@
         <tr><th>重さ</th><td id="mwt"></td></tr>
         <tr><th>Office</th><td id="moffice"></td></tr>
         <tr><th>発売</th><td id="myr"></td></tr>
+        <tr><th>在庫</th><td id="mstock"></td></tr>
       </table>
       <div class="mnote" id="mnote"></div>
       <a class="mbtn" id="mlink" target="_blank" rel="noopener noreferrer">販売ページを開く →</a>
       <a class="mbtn sub" id="mlink2" target="_blank" rel="noopener noreferrer">価格.comで価格を見る</a>
-      <div class="mhint">※価格は2026年11月25日時点。在庫・価格は変わります。</div>
+      <div class="mhint">※価格は2026年11月29日時点（在庫あり店の最安）。在庫・価格は変わります。</div>
     </div>
   </div>
 </div>
@@ -282,6 +285,7 @@ function apply(){
     if(active.has('ssd512') && sd<512) ok=false;
     if(active.has('lt15') && !(w<1.5)) ok=false;
     if(active.has('lt17') && !(w<1.7)) ok=false;
+    if(active.has('instock') && r.dataset.stock!=='あり') ok=false;
     r.style.display = ok?'':'none';
     if(ok) shown++;
   });
@@ -333,6 +337,7 @@ function openDetail(no){
   document.getElementById('mwt').textContent=w2(d.wt)+(wv>0?(wv<1.5?'（毎日持ち歩ける軽さ）':wv<1.7?'（持ち歩きはふつう）':'（据え置き向き）'):'');
   document.getElementById('moffice').textContent=(d.office||'—')+(d.ver?'（価格.com一致: '+d.ver+'）':'');
   document.getElementById('myr').textContent=(d.yr&&d.yr!=='-')?d.yr+'年':'—';
+  document.getElementById('mstock').textContent=(d.stock||'未確認')+(d.n_in?('（在庫あり'+d.n_in+'店 / 2026-11-29）'):'');
   const jb=document.getElementById('mjudge');
   jb.textContent=d.judge; jb.className='badge '+(String(d.judge).indexOf('◎')===0?'ra':(String(d.judge).indexOf('○')===0?'rb':'rc'));
   const nt=document.getElementById('mnote');
