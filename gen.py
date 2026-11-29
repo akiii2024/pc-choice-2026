@@ -48,10 +48,10 @@ def tr(r):
     w = r["wt"] if isinstance(r["wt"], (int, float)) else ""
     thumb = (f'<img src="assets/thumb/{r["no"]}.jpg" alt="" loading="lazy">'
              if os.path.exists(os.path.join(ASSETS, "thumb", f"{r['no']}.jpg")) else '<span class="noimg"></span>')
-    return f"""      <tr class="row{' oos-row' if str(r['judge']).startswith('×') else ''}" data-no="{r['no']}" data-rank="{r['rank']}" data-price="{r['price']}" data-pm="{r['pm'] or 0}" data-wt="{w or 99}" data-ssd="{r['ssd']}" data-judge="{j(r['judge'])}">
+    return f"""      <tr class="row{' oos-row' if '在庫なし' in str(r['judge']) else ''}" data-no="{r['no']}" data-rank="{r['rank']}" data-price="{r['price']}" data-pm="{r['pm'] or 0}" data-wt="{w or 99}" data-ssd="{r['ssd']}" data-judge="{j(r['judge'])}">
         <td class="img-cell">{thumb}</td>
         <td class="price-cell">¥{r['price']:,}</td>
-        <td class="name-cell"><b>{j(r['maker']).upper()}</b> {j(r['name'])}{'<span class="oos">在庫なし</span>' if str(r['judge']).startswith('×') else ''}<span class="m">{j(r['model'])}</span></td>
+        <td class="name-cell"><b>{j(r['maker']).upper()}</b> {j(r['name'])}{'<span class="oos">在庫なし</span>' if '在庫なし' in str(r['judge']) else ''}<span class="m">{j(r['model'])}</span></td>
         <td class="cpu-cell">{j(r['cpu'])}</td>
         <td class="pm-cell"><span class="badge {cls}">{j(r['rank'])}</span> {r['pm'] and f"{r['pm']:,}" or "—"}</td>
         <td>{wtxt(r['wt'])}</td>
