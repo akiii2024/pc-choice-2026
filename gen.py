@@ -8,7 +8,7 @@ import json, html, os, sys, datetime
 import openpyxl
 
 REPO = os.path.dirname(os.path.abspath(__file__))
-XLSX = sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/windows-share/pc_office2024_比較表_v11最終版.xlsx"
+XLSX = sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/windows-share/pc_office2024_比較表_v12最終版.xlsx"
 ASSETS = os.path.join(REPO, "assets")
 
 def j(v): return html.escape(str(v if v is not None else ""))
