@@ -82,15 +82,23 @@ PICKS = [
          why="1.20kgで512GB。軽さと容量を両立したいならこれ。13.3型タッチで2025年10月発売、11/30までセール。"),
 ]
 
+MAKER_DISP = {"acer": "acer", "dell": "Dell", "nec": "NEC", "asus": "ASUS",
+              "lenovo": "Lenovo", "hp": "HP", "fujitsu": "富士通", "apple": "Apple"}
+
+def title_of(r):
+    mk = MAKER_DISP.get(str(r["maker"]).lower(), str(r["maker"]))
+    nm = str(r["name"])
+    return nm if nm.lower().startswith(mk.lower()) else f"{mk} {nm}"
+
 def card(p):
     r = BY[p["no"]]
-    img = (f'<div class="pimg"><img src="assets/card/{r["no"]}.jpg" alt="{j(r["name"])}" loading="lazy"></div>'
+    img = (f'<div class="pimg"><img src="assets/card/{r["no"]}.jpg" alt="{j(title_of(r))}" loading="lazy"></div>'
            if os.path.exists(os.path.join(ASSETS, "card", f"{r['no']}.jpg")) else '<div class="pimg"><span class="noimg big">画像なし</span></div>')
     cap = f'<div class="pcap">{j(p["cap"])}</div>' if p.get("cap") else ""
     return f"""    <article class="pick {p['color']}" data-no="{r['no']}" role="button" tabindex="0">
       <div class="tag">{j(p['tag'])}</div>
       {img}{cap}
-      <h3>{j(r['maker'])} {j(r['name'])}</h3>
+      <h3>{j(title_of(r))}</h3>
       <div class="model">{j(r['model'])}</div>
       <div class="price"><span>¥</span>{r['price']:,}<small>税込</small></div>
       <div class="specs">{j(r['cpu'])} / 性能{r['rank']}({r['pm']:,}) / {r['mem']}GB / {sfmt(r['ssd'])} / {r['inch']}型 / {wtxt(r['wt'])}</div>
