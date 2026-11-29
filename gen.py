@@ -8,7 +8,7 @@ import json, html, os, sys, datetime
 import openpyxl
 
 REPO = os.path.dirname(os.path.abspath(__file__))
-XLSX = sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/windows-share/pc_office2024_比較表_v8最終版.xlsx"
+XLSX = sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/windows-share/pc_office2024_比較表_v9最終版.xlsx"
 ASSETS = os.path.join(REPO, "assets")
 
 def j(v): return html.escape(str(v if v is not None else ""))
@@ -48,10 +48,10 @@ def tr(r):
     w = r["wt"] if isinstance(r["wt"], (int, float)) else ""
     thumb = (f'<img src="assets/thumb/{r["no"]}.jpg" alt="" loading="lazy">'
              if os.path.exists(os.path.join(ASSETS, "thumb", f"{r['no']}.jpg")) else '<span class="noimg"></span>')
-    return f"""      <tr class="row" data-no="{r['no']}" data-rank="{r['rank']}" data-price="{r['price']}" data-pm="{r['pm'] or 0}" data-wt="{w or 99}" data-ssd="{r['ssd']}" data-judge="{j(r['judge'])}">
+    return f"""      <tr class="row{' oos-row' if str(r['judge']).startswith('×') else ''}" data-no="{r['no']}" data-rank="{r['rank']}" data-price="{r['price']}" data-pm="{r['pm'] or 0}" data-wt="{w or 99}" data-ssd="{r['ssd']}" data-judge="{j(r['judge'])}">
         <td class="img-cell">{thumb}</td>
         <td class="price-cell">¥{r['price']:,}</td>
-        <td class="name-cell"><b>{j(r['maker']).upper()}</b> {j(r['name'])}<span class="m">{j(r['model'])}</span></td>
+        <td class="name-cell"><b>{j(r['maker']).upper()}</b> {j(r['name'])}{'<span class="oos">在庫なし</span>' if str(r['judge']).startswith('×') else ''}<span class="m">{j(r['model'])}</span></td>
         <td class="cpu-cell">{j(r['cpu'])}</td>
         <td class="pm-cell"><span class="badge {cls}">{j(r['rank'])}</span> {r['pm'] and f"{r['pm']:,}" or "—"}</td>
         <td>{wtxt(r['wt'])}</td>
@@ -65,18 +65,15 @@ TBODY = "\n".join(tr(r) for r in ROWS)
 # ---------- ピックアップ ----------
 BY = {r["no"]: r for r in ROWS}
 PICKS = [
-    dict(no=12, tag="性能がいちばん", color="a", cap="※同シリーズ(AL15-42P)の外観",
-         plain="速さ：30台中いちばん。容量1TBで、この2台の中では安い。ただし1.78kgなので毎日持ち歩くには重め。",
-         why="この中でCPUが最速で、SSDも1TB。予算17万に対して4万円以上残る。重さ1.78kgが許せるなら第一候補。"),
+    dict(no=28, tag="総合いちばん", color="a", cap="",
+         plain="速さ：2番目。1.52kgで持ち歩けて、14型で画面も見やすい。値段・速さ・容量のバランスがいちばんいい。",
+         why="Dell 14 Plus (DB14255)。14型1.52kgでPassMark 19,649、512GB。楽天市場 144,800（Qoo10の139,800は一般セラーなので使わない）。迷ったらこれ。"),
+    dict(no=25, tag="性能がいちばん・軽い", color="a", cap="",
+         plain="速さ：30台中いちばん。1.18kgで軽い。ただし保存容量が256GB（写真中心なら十分、動画を入れるなら外付けが必要）。",
+         why="1.18kgでPassMark 22,118は最強。持ち運ぶなら本命。SSDが256GBなので外付けSSD（1万円）前提。"),
     dict(no=33, tag="いちばん安い・15.6型", color="b", cap="",
          plain="いちばん安い119,800円なのに、15.6型で1.44kg・512GB。ただし頭の回転（CPU）は遅め。",
-         why="安さと軽さのバランスが最良。Office・ネット・レポート・動画視聴は余裕だが、動画編集やゲームは厳しい。10,000円足すとi7＋1TBの上段になる。"),
-    dict(no=28, tag="14型・性能A", color="a", cap="",
-         plain="速さ：2番目。1.52kgで持ち歩けて、14型で画面も見やすい。いちばんバランスがいい。",
-         why="Dell 14 Plus (DB14255)。14型1.52kgでPassMark 19,649は破格。楽天市場 144,800で買える（Qoo10の139,800は一般セラーなので使わない）。"),
-    dict(no=25, tag="軽い・性能A", color="a", cap="",
-         plain="速さ：3番目。1.18kgで軽い。ただし保存容量が256GB（写真中心なら十分、動画を入れるなら外付けが必要）。",
-         why="1.18kgでPassMark 22,118。持ち運ぶなら本命。SSDが256GBなので外付けSSD（1万円）前提。"),
+         why="安さと軽さのバランスが最良。Office・ネット・レポート・動画視聴は余裕だが、動画編集やゲームは厳しい。"),
     dict(no=3, tag="軽い×512GB", color="b", cap="",
          plain="保存容量512GBで1.20kg。軽いのに容量もある、いいとこ取り。",
          why="1.20kgで512GB。軽さと容量を両立したいならこれ。13.3型タッチで2025年10月発売、11/30までセール。"),
