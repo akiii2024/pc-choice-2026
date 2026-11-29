@@ -8,7 +8,7 @@ import json, html, os, sys, datetime
 import openpyxl
 
 REPO = os.path.dirname(os.path.abspath(__file__))
-XLSX = sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/windows-share/pc_office2024_比較表_v10最終版.xlsx"
+XLSX = sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/windows-share/pc_office2024_比較表_v11最終版.xlsx"
 ASSETS = os.path.join(REPO, "assets")
 
 def j(v): return html.escape(str(v if v is not None else ""))
@@ -54,7 +54,7 @@ def tr(r):
     return f"""      <tr class="row{'' if r['stock']=='あり' else ' oos-row'}" data-no="{r['no']}" data-stock="{r['stock']}" data-rank="{r['rank']}" data-price="{r['price']}" data-pm="{r['pm'] or 0}" data-wt="{w or 99}" data-ssd="{r['ssd']}" data-judge="{j(r['judge'])}">
         <td class="img-cell">{thumb}</td>
         <td class="price-cell">¥{r['price']:,}</td>
-        <td class="name-cell"><b>{j(r['maker']).upper()}</b> {j(r['name'])}{'' if r['stock']=='あり' else ('<span class="oos">在庫なし</span>' if r['stock']=='なし' else '<span class="unk">在庫未確認</span>')}<span class="m">{j(r['model'])}</span></td>
+        <td class="name-cell"><b>{j(r['maker']).upper()}</b> {j(r['name'])}{'' if r['stock']=='あり' else ('<span class="oos">'+('販売終了' if '販売終了' in str(r['judge']) else '在庫なし')+'</span>' if r['stock']=='なし' else '<span class="unk">在庫未確認</span>')}<span class="m">{j(r['model'])}</span></td>
         <td class="cpu-cell">{j(r['cpu'])}</td>
         <td class="pm-cell"><span class="badge {cls}">{j(r['rank'])}</span> {r['pm'] and f"{r['pm']:,}" or "—"}</td>
         <td>{wtxt(r['wt'])}</td>
