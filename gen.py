@@ -77,9 +77,9 @@ PICKS = [
     dict(no=9, tag="軽い×512GB", color="b", cap="",
          plain="1.47kgで512GB。14型で持ち歩きやすく、Amazonで買える。",
          why="Lenovo IdeaPad Slim 5 Gen 10。Amazon 146,000で在庫あり。1.47kg・512GBで持ち運びと容量のバランス型。性能はB(12,721)。"),
-    dict(no=23, tag="大容量1TB", color="b", cap="",
-         plain="1TB保存できるので動画や写真をたくさん入れたい人向け。15.6型で1.72kg。",
-         why="acer Aspire Lite 15。ケーズデンキWEB 159,280で在庫あり。1TB・15.6型・Ryzen 5 7430U(PM15,032)。容量重視ならこれ。"),
+    dict(no=19, tag="大画面・安い", color="b", cap="",
+         plain="16型の大きい画面で136,182（ジョーシン）。ただし1.88kgなので持ち歩きには重い。",
+         why="ASUS Vivobook 16。ジョーシン 136,182で在庫あり。16型・512GB・性能C(12,721)。据え置きで動画や書類中心なら十分。"),
 ]
 
 MAKER_DISP = {"acer": "acer", "dell": "Dell", "nec": "NEC", "asus": "ASUS",
