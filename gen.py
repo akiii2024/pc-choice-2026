@@ -8,7 +8,7 @@ import json, html, os, sys, datetime
 import openpyxl
 
 REPO = os.path.dirname(os.path.abspath(__file__))
-XLSX = sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/windows-share/pc_office2024_比較表_v12最終版.xlsx"
+XLSX = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "data.json")
 ASSETS = os.path.join(REPO, "assets")
 
 def j(v): return html.escape(str(v if v is not None else ""))
@@ -17,32 +17,32 @@ def sfmt(g):
 def wtxt(w): return f"{w}kg" if isinstance(w, (int, float)) else "—"
 
 # ---------- データ ----------
-wb = openpyxl.load_workbook(XLSX)
-ws = wb["比較表"]
-ROWS = []
-for r in ws.iter_rows(min_row=3, values_only=True):
-    if r[0] is None:
-        continue
-    ROWS.append(dict(no=r[0], price=r[1], maker=r[3], model=r[4], name=r[5], yr=r[6], cpu=r[7],
-                     pm=r[8], rank=r[9], wt=r[10], inch=r[11], mem=r[12], ssd=r[13], office=r[14],
-                     ver=r[15], note=r[16], store=r[17], judge=r[19], url=r[21],
-                     kid=r[22] if len(r) > 22 and r[22] else "",
-                     stock=(r[23] if len(r) > 23 and r[23] else "未確認"),
-                     n_in=(r[24] if len(r) > 24 and r[24] is not None else ""),
-                     major=(r[25] if len(r) > 25 and r[25] else "")))
+if XLSX.endswith(".json"):
+    raw = json.load(open(XLSX))
+    ROWS = []
+    for k, r in raw.items():
+        ROWS.append(dict(no=int(r.get("no", k)), price=int(r["price"]), maker=r["maker"], model=r["model"],
+                         name=r["name"], yr=r["yr"], cpu=r["cpu"], pm=(int(r["pm"]) if r.get("pm") else 0),
+                         rank=r["rank"], wt=(float(r["wt"]) if r.get("wt") not in (None, "") else None),
+                         inch=r["inch"], mem=r["mem"], ssd=int(r["ssd"]), office=r["office"],
+                         ver=r.get("ver", ""), note=r.get("note", ""), store=r["store"], judge=r["judge"],
+                         url=r.get("url", ""), kid=r.get("kid", ""), stock=r.get("stock", "未確認"),
+                         n_in=r.get("n_in", ""), major=r.get("major", "")))
+else:
+    wb = openpyxl.load_workbook(XLSX)
+    ws = wb["比較表"]
+    ROWS = []
+    for r in ws.iter_rows(min_row=3, values_only=True):
+        if r[0] is None:
+            continue
+        ROWS.append(dict(no=r[0], price=r[1], maker=r[3], model=r[4], name=r[5], yr=r[6], cpu=r[7],
+                         pm=r[8], rank=r[9], wt=r[10], inch=r[11], mem=r[12], ssd=r[13], office=r[14],
+                         ver=r[15], note=r[16], store=r[17], judge=r[19], url=r[21],
+                         kid=r[22] if len(r) > 22 and r[22] else "",
+                         stock=(r[23] if len(r) > 23 and r[23] else "未確認"),
+                         n_in=(r[24] if len(r) > 24 and r[24] is not None else ""),
+                         major=(r[25] if len(r) > 25 and r[25] else "")))
 ROWS.sort(key=lambda x: x["price"])
-
-# 価格.com ID（xlsx に無い場合は既存 index.html から引き継ぐ）
-try:
-    old = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
-    s = old.index("const DATA = ") + len("const DATA = ")
-    e = old.index("};", s) + 1
-    prev = json.loads(old[s:e])
-    for row in ROWS:
-        if not row["kid"]:
-            row["kid"] = prev.get(str(row["no"]), {}).get("kid", "")
-except Exception as ex:
-    print("warn: prev data not reused:", ex)
 
 N = len(ROWS)
 
@@ -68,18 +68,18 @@ TBODY = "\n".join(tr(r) for r in ROWS)
 # ---------- ピックアップ ----------
 BY = {r["no"]: r for r in ROWS}
 PICKS = [
-    dict(no=28, tag="総合いちばん", color="a", cap="",
-         plain="速さ：2番目。1.52kgで持ち歩けて、14型で画面も見やすい。値段・速さ・容量のバランスがいちばんいい。",
-         why="Dell 14 Plus (DB14255)。14型1.52kgでPassMark 19,649、512GB。ディーライズ 149,800で在庫あり（楽天は「問合せ」表示のみ）。迷ったらこれ。"),
     dict(no=25, tag="性能がいちばん・軽い", color="a", cap="",
-         plain="速さ：30台中いちばん。1.18kgで軽い。ただし保存容量が256GB（写真中心なら十分、動画を入れるなら外付けが必要）。",
-         why="1.18kgでPassMark 22,118は最強。OCNオンライン 144,800で在庫あり。SSDが256GBなので外付けSSD（1万円）前提。"),
-    dict(no=33, tag="いちばん安い・15.6型", color="b", cap="",
-         plain="いちばん安い119,800円なのに、15.6型で1.44kg・512GB。ただし頭の回転（CPU）は遅め。",
-         why="ジョーシン 119,800で在庫あり。Office・ネット・レポート・動画視聴は余裕だが、動画編集やゲームは厳しい。"),
-    dict(no=31, tag="軽い×512GB", color="b", cap="",
-         plain="1.46kgで512GB。軽いのに容量もあって、14型で持ち歩きやすい。",
-         why="ASUS Vivobook 14 M1407。ディーライズ 139,800で在庫あり。性能はB（12,721）だが、軽さと容量のバランスは良好。"),
+         plain="速さ：30台中いちばん。1.18kgで軽い。ただし保存容量が256GB。",
+         why="NEC公式オンライン(OCN) 144,800で在庫あり。PassMark 22,118は全体トップ。13.3型で持ち運びも楽。SSD 256GBが唯一の弱点なので、動画を入れるなら外付けSSD（1万円）を足す。"),
+    dict(no=26, tag="15.6型・512GB", color="b", cap="",
+         plain="画面が大きくて512GB。PC DEPOT 139,700で在庫あり。重さは1.65kgなので据え置き寄り。",
+         why="NEC LAVIE N15 Slim N1555。15.6型・512GB・1.65kg。大手（PC DEPOT）で買えて保証も付けやすい。性能はB(13,735)で、Office・ネット・レポートは十分。"),
+    dict(no=9, tag="軽い×512GB", color="b", cap="",
+         plain="1.47kgで512GB。14型で持ち歩きやすく、Amazonで買える。",
+         why="Lenovo IdeaPad Slim 5 Gen 10。Amazon 146,000で在庫あり。1.47kg・512GBで持ち運びと容量のバランス型。性能はB(12,721)。"),
+    dict(no=23, tag="大容量1TB", color="b", cap="",
+         plain="1TB保存できるので動画や写真をたくさん入れたい人向け。15.6型で1.72kg。",
+         why="acer Aspire Lite 15。ケーズデンキWEB 159,280で在庫あり。1TB・15.6型・Ryzen 5 7430U(PM15,032)。容量重視ならこれ。"),
 ]
 
 MAKER_DISP = {"acer": "acer", "dell": "Dell", "nec": "NEC", "asus": "ASUS",
